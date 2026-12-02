@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block titre %}{{ t('index.titre') }} : {{ t('app.nom') }}{% endblock %}
+{% block contenu %}
+{% set ordre = {'demande_creee': 0, 'en_attente_materiel': 1, 'compte_cree': 2, 'actif': 2,
+                'depart_demande': 3, 'boite_suivie': 3, 'ferme': 4} %}
+{% set etapes = [t('etape.demande'), t('etape.materiel'), t('etape.actif'), t('etape.depart'), t('etape.ferme')] %}
+{% set icones = ['bi-file-earmark-text', 'bi-laptop', 'bi-person-check', 'bi-box-arrow-right', 'bi-lock'] %}
+{% set nb_actifs = comptes|selectattr('etat.value', 'equalto', 'actif')|list|length %}
+{% set nb_attente = comptes|selectattr('etat.value', 'equalto', 'en_attente_materiel')|list|length %}
+{% set nb_fermes = comptes|selectattr('etat.value', 'equalto', 'ferme')|list|length %}
+
+{% if decalage %}
+<div class="bandeau-simulation" role="status">
+  <span><i class="bi bi-clock-history" aria-hidden="true"></i> {{ t('sim.bandeau', jours=decalage) }}</span>
+  <form method="post" action="{{ url_for('reinitialiser') }}">
+    <button type="submit" class="btn btn-secondaire">{{ t('sim.reinit') }}</button>
+  </form>
+</div>
+{% endif %}
+
+<section class="entete-page">
+  <div>
+    <h1>{{ t('index.titre') }}</h1>
+    <p class="muted">{{ t('index.sous') }}</p>
+  </div>
+  <div class="actions-page">
+    <form method="post" action="{{ url_for('verifier') }}">
+      <button type="submit" class="btn btn-secondaire">
+        <i class="bi bi-arrow-repeat" aria-hidden="true"></i> {{ t('index.relances') }}
+      </button>
+    </form>
+    <a class="btn btn-primaire" href="{{ url_for('arrivee') }}">
+      <i class="bi bi-person-plus" aria-hidden="true"></i> {{ t('index.nouvelle') }}
+    </a>
+    <a class="btn btn-secondaire" href="{{ url_for('workflows_index') }}">
+      <i class="bi bi-diagram-3" aria-hidden="true"></i> {{ t('wf.lien') }}
+    </a>
+  </div>
+</section>
+
+<section class="actions-attente" aria-labelledby="titre-actions">
+  <h2 id="titre-actions"><i class="bi bi-list-check" aria-hidden="true"></i> {{ t('actions.titre') }}</h2>
+  {% if actions %}
+  <ul>
+    {% for a in actions %}
+    <li><i class="bi {{ a.icone }}" aria-hidden="true"></i> <span>{{ a.texte }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="ok-texte"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> {{ t('actions.rien') }}</p>
+  {% endif %}
+</section>
+
+<section class="stats" aria-label="{{ t('index.stats_aria') }}">
+  <article class="stat">
+    <p class="stat-valeur">{{ nb_actifs }}</p>
+    <p class="stat-label"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ t('stat.actifs') }}</p>
+    {% if nb_actifs == 0 %}<p class="aide-stat">{{ t('stat.aucun_actif') }}</p>{% endif %}
+  </article>
+  <article class="stat">
+    <p class="stat-valeur">{{ nb_attente }}</p>
+    <p class="stat-label"><i class="bi bi-hourglass-split" aria-hidden="true"></i> {{ t('stat.attente') }}</p>
+    {% if nb_attente == 0 %}<p class="aide-stat">{{ t('stat.aucun_attente') }}</p>{% endif %}
+  </article>
+  <article class="stat">
+    <p class="stat-valeur">{{ nb_fermes }}</p>
+    <p class="stat-label"><i class="bi bi-lock" aria-hidden="true"></i> {{ t('stat.fermes') }}</p>
+    {% if nb_fermes == 0 %}<p class="aide-stat">{{ t('stat.aucun_ferme') }}</p>{% endif %}
+  </article>
+</section>
+
+<section class="simulation" aria-labelledby="titre-simulation">
+  <h2 id="titre-simulation"><i class="bi bi-fast-forward-circle" aria-hidden="true"></i> {{ t('sim.titre') }}</h2>
+  <p class="muted" style="margin-bottom: 14px;">{{ t('sim.texte') }}</p>
+  <form method="post" action="{{ url_for('simuler') }}" class="formulaire-depart">
+    <label for="jours-simulation">{{ t('sim.label') }}</label>
+    <input id="jours-simulation" name="jours" type="number" min="1" max="365" value="7" required>
+    <button type="submit" class="btn btn-primaire">
+      <i class="bi bi-fast-forward" aria-hidden="true"></i> {{ t('sim.bouton') }}
+    </button>
+  </form>
+</section>
+
+<section class="liste" aria-label="{{ t('index.titre') }}">
+  {% for c in comptes %}
+  {% set cur = ordre[c.etat.value] %}
+  <article class="compte">
+    <div class="compte-entete">
+      <div class="identite">
+        <div class="avatar" aria-hidden="true">{{ c.email[:1]|upper }}</div>
+        <div>
+          <h2 class="email">{{ c.email }}</h2>
+          <p class="muted"><i class="bi bi-person-badge" aria-hidden="true"></i> {{ t('compte.manager', email=c.manager_email) }}</p>
+        </div>
+      </div>
+
+      {% if c.etat.value == 'demande_creee' %}
+        <span class="badge info"><i class="bi bi-hourglass-split" aria-hidden="true"></i> {{ t('badge.demande') }}</span>
+      {% elif c.etat.value == 'en_attente_materiel' %}
+        <span class="badge warn"><i class="bi bi-pause-circle-fill" aria-hidden="true"></i> {{ t('badge.pause') }}</span>
+      {% elif c.etat.value in ['compte_cree', 'actif'] %}
+        <span class="badge ok"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> {{ t('badge.actif') }}</span>
+      {% elif c.etat.value in ['depart_demande', 'boite_suivie'] %}
+        <span class="badge danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> {{ t('badge.depart') }}</span>
+      {% else %}
+        <span class="badge closed"><i class="bi bi-lock-fill" aria-hidden="true"></i> {{ t('badge.ferme') }}</span>
+      {% endif %}
+    </div>
+
+    <div class="etapes-wrap">
+      <ol class="stepper" aria-label="{{ t('etape.aria', email=c.email) }}">
+        {% for i in range(etapes|length) %}
+        {% set statut = 'fait' if i < cur else ('courant' if i == cur else 'attente') %}
+        <li class="etape {{ statut }}" {% if statut == 'courant' %}aria-current="step"{% endif %}>
+          <span class="puce">
+            {% if statut == 'fait' %}
+              <i class="bi bi-check-lg" aria-hidden="true"></i>
+            {% else %}
+              <i class="bi {{ icones[i] }}" aria-hidden="true"></i>
+            {% endif %}
+          </span>
+          <span class="etiquette">
+            {{ etapes[i] }}
+            {% if statut == 'fait' %}<span class="sr-only"> ({{ t('etape.fait') }})</span>
+            {% elif statut == 'courant' %}<span class="sr-only"> ({{ t('etape.courant') }})</span>{% endif %}
+          </span>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <div class="compte-pied">
+      <div>
+        {% if c.etat.value in ['depart_demande', 'boite_suivie'] and c.fin_suivi %}
+          <p class="jours-restants">
+            <i class="bi bi-hourglass-bottom" aria-hidden="true"></i>
+            {% if restants[c.email] > 0 %}{{ t('compte.fermeture_dans', jours=restants[c.email]) }}{% else %}{{ t('compte.fermeture_faire') }}{% endif %}
+          </p>
+          <p class="muted">{{ t('compte.fin', date=c.fin_suivi.strftime('%d/%m/%Y')) }}</p>
+        {% elif c.fin_suivi %}
+          <p class="muted"><i class="bi bi-calendar-event" aria-hidden="true"></i> {{ t('compte.fin', date=c.fin_suivi.strftime('%d/%m/%Y')) }}</p>
+        {% else %}
+          <p class="suivi-vide"><i class="bi bi-info-circle" aria-hidden="true"></i> {{ t('compte.sans_depart') }}</p>
+        {% endif %}
+      </div>
+
+      <div class="actions-carte">
+        <a class="btn btn-secondaire" href="{{ url_for('taches_compte', email=c.email) }}">
+          <i class="bi bi-list-check" aria-hidden="true"></i> {{ t('wf.voir_taches') }}
+        </a>
+
+        <a class="btn btn-secondaire" href="{{ url_for('historique', email=c.email) }}"
+           aria-label="{{ t('compte.historique_aria', email=c.email) }}">
+          <i class="bi bi-clock-history" aria-hidden="true"></i> {{ t('compte.historique') }}
+        </a>
+
+        {% if c.etat.value == 'en_attente_materiel' %}
+          <form method="post" action="{{ url_for('materiel') }}">
+            <input type="hidden" name="email" value="{{ c.email }}">
+            <button type="submit" class="btn btn-primaire" aria-label="{{ t('compte.materiel_aria', email=c.email) }}">
+              <i class="bi bi-laptop" aria-hidden="true"></i> {{ t('compte.materiel') }}
+            </button>
+          </form>
+        {% elif c.etat.value == 'actif' %}
+          <form method="post" action="{{ url_for('depart') }}" class="formulaire-depart">
+            <input type="hidden" name="email" value="{{ c.email }}">
+            <label for="duree-{{ loop.index }}">{{ t('compte.duree') }}</label>
+            <input id="duree-{{ loop.index }}" name="jours" type="number" min="1" max="365" value="7" required>
+            <button type="submit" class="btn btn-danger" aria-label="{{ t('compte.depart_aria', email=c.email) }}">
+              <i class="bi bi-box-arrow-right" aria-hidden="true"></i> {{ t('compte.depart') }}
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+  {% else %}
+  <div class="vide">
+    <i class="bi bi-inbox" aria-hidden="true"></i>
+    <h2>{{ t('vide.titre') }}</h2>
+    <p>{{ t('vide.texte') }}</p>
+    <a class="btn btn-primaire" href="{{ url_for('arrivee') }}">
+      <i class="bi bi-person-plus" aria-hidden="true"></i> {{ t('vide.bouton') }}
+    </a>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

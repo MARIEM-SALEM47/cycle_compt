@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block titre %}{{ t('wf.titre') }} : {{ t('app.nom') }}{% endblock %}
+{% block contenu %}
+<section class="entete-page">
+  <div>
+    <h1>{{ t('wf.titre') }}</h1>
+    <p class="muted">{{ t('wf.sous') }}</p>
+  </div>
+  <div class="actions-page" role="group" aria-label="{{ t('wf.choix_role') }}">
+    {% for code, m in modeles.items() %}
+      <a class="btn {{ 'btn-primaire' if code == role else 'btn-secondaire' }}"
+         href="{{ url_for('workflow_editer', role=code) }}"
+         {% if code == role %}aria-current="page"{% endif %}>{{ m.libelle }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="carte">
+  <h2>{{ t('wf.editer') }}</h2>
+  <form method="post" class="formulaire-workflow">
+    <div class="ligne-tache ligne-entete" aria-hidden="true">
+      <span>{{ t('wf.titre_tache') }}</span><span>Responsable</span><span>Type</span><span>{{ t('wf.delai') }}</span>
+    </div>
+    {% for l in lignes %}
+    <div class="ligne-tache">
+      <input name="titre" value="{{ l.titre }}" placeholder="{{ t('wf.titre_tache') }}" aria-label="{{ t('wf.titre_tache') }}">
+      <select name="responsable" aria-label="Responsable">
+        {% for r in responsables %}
+        <option value="{{ r }}" {% if r == l.responsable %}selected{% endif %}>{{ r }}</option>
+        {% endfor %}
+      </select>
+      <select name="type" aria-label="Type">
+        {% for k, v in types.items() %}
+        <option value="{{ k }}" {% if k == l.type %}selected{% endif %}>{{ v }}</option>
+        {% endfor %}
+      </select>
+      <input name="decalage" type="number" min="-365" max="365" value="{{ l.decalage }}" aria-label="{{ t('wf.delai') }}">
+    </div>
+    {% endfor %}
+    <p class="aide">{{ t('wf.aide_delai') }}</p>
+    <div class="actions">
+      <button type="submit" class="btn btn-primaire">{{ t('wf.publier') }}</button>
+    </div>
+  </form>
+</section>
+
+<section class="carte apercu">
+  <h2>{{ t('wf.apercu') }}</h2>
+  <form method="get" class="formulaire-depart">
+    <label for="arrivee">{{ t('wf.date_arrivee') }}</label>
+    <input id="arrivee" name="arrivee" type="date" value="{{ arrivee }}">
+    <button type="submit" class="btn btn-secondaire">{{ t('wf.calculer') }}</button>
+  </form>
+  <ol class="timeline" aria-label="{{ t('wf.apercu') }}">
+    {% for x in apercu %}
+    <li class="evt">
+      <span class="evt-icone" aria-hidden="true"><i class="bi bi-calendar-event"></i></span>
+      <div class="evt-corps">
+        <p class="evt-titre">{{ x.titre }}</p>
+        <p class="muted"><time datetime="{{ x.echeance }}">{{ x.echeance }}</time> · {{ x.responsable }} · {{ types[x.type] }}</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

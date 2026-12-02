@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titre %}{{ t('notif.titre') }} : {{ t('app.nom') }}{% endblock %}
+{% block contenu %}
+<section class="entete-page">
+  <div>
+    <h1>{{ t('notif.titre') }}</h1>
+    <p class="muted">{{ t('notif.sous') }}</p>
+  </div>
+</section>
+
+{% if messages %}
+<section class="inbox" aria-label="{{ t('notif.aria') }}">
+  {% for m in messages %}
+  <article class="message">
+    <div class="message-entete">
+      <span class="badge info"><i class="bi bi-envelope" aria-hidden="true"></i> {{ m.role }}</span>
+      <time class="muted" datetime="{{ m.date }}"><i class="bi bi-clock" aria-hidden="true"></i> {{ m.date_affichee }}</time>
+    </div>
+    <h2>{{ m.sujet }}</h2>
+    <p class="muted"><i class="bi bi-at" aria-hidden="true"></i> {{ t('notif.a', dest=m.destinataire) }}</p>
+    <p class="message-contenu">{{ m.contenu }}</p>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<div class="vide">
+  <i class="bi bi-envelope-open" aria-hidden="true"></i>
+  <h2>{{ t('notif.vide_titre') }}</h2>
+  <p>{{ t('notif.vide_texte') }}</p>
+</div>
+{% endif %}
+{% endblock %}

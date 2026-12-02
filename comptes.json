@@ -1,0 +1,58 @@
+[
+  {
+    "email": "ali@entreprise.com",
+    "manager_email": "manager@entreprise.com",
+    "etat": "boite_suivie",
+    "fin_suivi": "2027-01-01T18:24:00.263913",
+    "relances_envoyees": [],
+    "journal": [
+      "[2026-12-02T17:12:36] IT: demande_creee -> compte_cree matériel disponible",
+      "[2026-12-02T17:12:36] système: compte_cree -> actif récapitulatif envoyé au manager",
+      "[2026-12-02T18:24:00] RH: actif -> depart_demande départ annoncé",
+      "[2026-12-02T18:24:00] IT: depart_demande -> boite_suivie boîte suivie jusqu'au 2027-01-01"
+    ],
+    "notifications": [],
+    "date_creation": "2026-12-02T22:21:22.282767",
+    "materiel": "en attente"
+  },
+  {
+    "email": "25063@supnum.mr",
+    "manager_email": "mariemmed610@icloud.com",
+    "etat": "actif",
+    "fin_suivi": null,
+    "relances_envoyees": [],
+    "journal": [
+      "[2026-12-02T17:23:05] IT: demande_creee -> compte_cree matériel disponible",
+      "[2026-12-02T17:23:05] système: compte_cree -> actif récapitulatif envoyé au manager"
+    ],
+    "notifications": [],
+    "date_creation": "2026-12-02T22:21:22.282778",
+    "materiel": "en attente"
+  },
+  {
+    "email": "sidi@icloud.com",
+    "manager_email": "supnum@hh.mr",
+    "etat": "actif",
+    "fin_suivi": null,
+    "relances_envoyees": [],
+    "journal": [
+      "[2026-12-02T18:41:55] RH: Demande d'arrivée créée pour sidi@icloud.com",
+      "[2026-12-02T18:41:55] IT: demande_creee -> en_attente_materiel demande d'investissement lancée, dossier en pause",
+      "[2026-12-02T22:21:22] IT: en_attente_materiel -> compte_cree matériel reçu, reprise du dossier",
+      "[2026-12-02T22:21:22] système: Notification envoyée à Manager (supnum@hh.mr) : Récapitulatif : nouveau compte pour sidi@icloud.com",
+      "[2026-12-02T22:21:22] système: compte_cree -> actif récapitulatif envoyé au manager"
+    ],
+    "notifications": [
+      {
+        "date": "2026-12-02T22:21:22",
+        "compte": "sidi@icloud.com",
+        "destinataire": "supnum@hh.mr",
+        "role": "Manager",
+        "sujet": "Récapitulatif : nouveau compte pour sidi@icloud.com",
+        "contenu": "Collaborateur : sidi@icloud.com\nManager : supnum@hh.mr\nStatut du matériel : reçu\nDate de création : 02/12/2026 à 22:21"
+      }
+    ],
+    "date_creation": "2026-12-02T22:21:22.282787",
+    "materiel": "reçu"
+  }
+]

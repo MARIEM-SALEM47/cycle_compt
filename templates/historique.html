@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titre %}{{ t('hist.titre') }} : {{ compte.email }}{% endblock %}
+{% block contenu %}
+<section class="entete-page">
+  <div>
+    <h1>{{ t('hist.titre') }}</h1>
+    <p class="muted">{{ compte.email }} · {{ t('hist.manager', email=compte.manager_email) }}</p>
+  </div>
+  <a class="btn btn-secondaire" href="{{ url_for('index') }}">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ t('hist.retour') }}
+  </a>
+</section>
+
+<section class="carte">
+  {% if evenements %}
+  <ol class="timeline" aria-label="{{ t('hist.aria', email=compte.email) }}">
+    {% for e in evenements %}
+    <li class="evt">
+      <span class="evt-icone" aria-hidden="true"><i class="bi {{ e.icone }}"></i></span>
+      <div class="evt-corps">
+        <p class="evt-titre">{{ e.description }}</p>
+        <p class="muted"><time datetime="{{ e.date_iso }}">{{ e.date }}</time> · {{ e.acteur }}</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="muted">{{ t('hist.vide') }}</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}{{ t('app.nom') }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    // Applique le thème et la taille du texte avant l'affichage (évite le clignotement)
+    (function () {
+      var root = document.documentElement;
+      var theme = localStorage.getItem('theme');
+      if (theme) root.setAttribute('data-theme', theme);
+      if (localStorage.getItem('grandTexte') === '1') root.classList.add('grand-texte');
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">{{ t('outil.skip') }}</a>
+
+  <header class="entete">
+    <div class="entete-inner">
+      <a class="marque" href="{{ url_for('index') }}">
+        <i class="bi bi-people-fill" aria-hidden="true"></i>
+        <span>{{ t('app.nom') }}</span>
+      </a>
+
+      <nav aria-label="{{ t('nav.aria') }}">
+        <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>{{ t('nav.accueil') }}</a>
+        <a href="{{ url_for('arrivee') }}" {% if request.endpoint == 'arrivee' %}aria-current="page"{% endif %}>{{ t('nav.arrivee') }}</a>
+        <a href="{{ url_for('notifications') }}" {% if request.endpoint == 'notifications' %}aria-current="page"{% endif %}>{{ t('nav.notifications') }}</a>
+      </nav>
+
+      <div class="outils">
+        <div class="langues" role="group" aria-label="{{ t('lang.aria') }}">
+          <a href="{{ url_for('langue', code='fr') }}" lang="fr" hreflang="fr" {% if lang == 'fr' %}aria-current="true" class="lang-actif"{% endif %}>FR</a>
+          <a href="{{ url_for('langue', code='en') }}" lang="en" hreflang="en" {% if lang == 'en' %}aria-current="true" class="lang-actif"{% endif %}>EN</a>
+        </div>
+
+        <button type="button" class="btn-outil" id="btn-theme" aria-pressed="false"
+                data-sombre="{{ t('outil.theme_sombre') }}" data-clair="{{ t('outil.theme_clair') }}">
+          <i class="bi bi-moon-stars" aria-hidden="true"></i>
+          <span>{{ t('outil.theme_sombre') }}</span>
+        </button>
+
+        <button type="button" class="btn-outil" id="btn-texte" aria-pressed="false"
+                data-plus="{{ t('outil.texte_plus') }}" data-normal="{{ t('outil.texte_normal') }}">
+          <i class="bi bi-fonts" aria-hidden="true"></i>
+          <span>{{ t('outil.texte_plus') }}</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenu" class="contenu fade-in" tabindex="-1">
+    {% block contenu %}{% endblock %}
+  </main>
+
+  <div class="toasts" role="status" aria-live="polite">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, m in messages %}
+      <div class="toast {{ cat }}">
+        <i class="bi {{ 'bi-exclamation-octagon-fill' if cat == 'erreur' else 'bi-check-circle-fill' }}" aria-hidden="true"></i>
+        <span>{{ m }}</span>
+        <button type="button" class="toast-fermer" aria-label="{{ t('toast.fermer') }}">&times;</button>
+      </div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var btnTheme = document.getElementById('btn-theme');
+      var btnTexte = document.getElementById('btn-texte');
+
+      function majTheme() {
+        var sombre = root.getAttribute('data-theme') === 'dark';
+        btnTheme.setAttribute('aria-pressed', String(sombre));
+        btnTheme.querySelector('span').textContent = sombre ? btnTheme.dataset.clair : btnTheme.dataset.sombre;
+        btnTheme.querySelector('i').className = sombre ? 'bi bi-sun' : 'bi bi-moon-stars';
+      }
+
+      function majTexte() {
+        var grand = root.classList.contains('grand-texte');
+        btnTexte.setAttribute('aria-pressed', String(grand));
+        btnTexte.querySelector('span').textContent = grand ? btnTexte.dataset.normal : btnTexte.dataset.plus;
+      }
+
+      btnTheme.addEventListener('click', function () {
+        var valeur = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', valeur);
+        localStorage.setItem('theme', valeur);
+        majTheme();
+      });
+
+      btnTexte.addEventListener('click', function () {
+        var grand = !root.classList.contains('grand-texte');
+        root.classList.toggle('grand-texte', grand);
+        localStorage.setItem('grandTexte', grand ? '1' : '0');
+        majTexte();
+      });
+
+      // Chaque message disparaît après 4 secondes, ou au clic sur ×
+      document.querySelectorAll('.toast').forEach(function (toast) {
+        var fermer = function () { toast.remove(); };
+        toast.querySelector('.toast-fermer').addEventListener('click', fermer);
+        setTimeout(fermer, 4000);
+      });
+
+      majTheme();
+      majTexte();
+    })();
+  </script>
+</body>
+</html>

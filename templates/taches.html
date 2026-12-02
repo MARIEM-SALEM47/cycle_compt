@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titre %}{{ t('taches.titre') }} : {{ compte.email }}{% endblock %}
+{% block contenu %}
+<section class="entete-page">
+  <div>
+    <h1>{{ t('taches.titre') }}</h1>
+    <p class="muted">{{ compte.email }}</p>
+  </div>
+  <a class="btn btn-secondaire" href="{{ url_for('index') }}">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ t('hist.retour') }}
+  </a>
+</section>
+
+{% if donnees %}
+<section class="carte">
+  <div class="progression-entete">
+    <span>{{ t('taches.progression', pourcent=progression) }}</span>
+    {% if retard %}<span class="badge danger">{{ t('taches.retard', n=retard) }}</span>{% endif %}
+  </div>
+  <div class="barre" role="progressbar" aria-valuenow="{{ progression }}" aria-valuemin="0" aria-valuemax="100">
+    <div class="barre-remplie" style="width: {{ progression }}%;"></div>
+  </div>
+
+  <ul class="liste-taches">
+    {% for x in donnees.taches %}
+    <li class="tache {{ 'faite' if x.faite }}">
+      <div>
+        <p class="evt-titre">{{ x.titre }}</p>
+        <p class="muted">{{ x.responsable }} · {{ types[x.type] }} · {{ x.echeance }}</p>
+      </div>
+      <form method="post" action="{{ url_for('cocher_tache', email=compte.email, index=loop.index0) }}">
+        {% if not x.faite %}<input type="hidden" name="faite" value="1">{% endif %}
+        <button type="submit" class="btn {{ 'btn-secondaire' if x.faite else 'btn-primaire' }}">
+          {{ t('taches.annuler') if x.faite else t('taches.marquer') }}
+        </button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% else %}
+<div class="vide">
+  <i class="bi bi-diagram-3" aria-hidden="true"></i>
+  <h2>{{ t('taches.aucun') }}</h2>
+  <p>{{ t('taches.aucun_texte') }}</p>
+</div>
+{% endif %}
+{% endblock %}

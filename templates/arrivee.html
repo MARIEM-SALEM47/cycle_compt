@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titre %}{{ t('arr.titre') }} : {{ t('app.nom') }}{% endblock %}
+{% block contenu %}
+<section class="entete-page">
+  <div>
+    <h1>{{ t('arr.titre') }}</h1>
+    <p class="muted">{{ t('arr.sous') }}</p>
+  </div>
+</section>
+
+<form method="post" class="carte formulaire">
+  <div class="champ">
+    <label for="email">{{ t('arr.email') }}</label>
+    <input id="email" name="email" type="email" required autocomplete="off"
+           placeholder="prenom.nom@entreprise.com" aria-describedby="aide-email">
+    <p id="aide-email" class="aide">{{ t('arr.email_aide') }}</p>
+  </div>
+
+  <div class="champ">
+    <label for="manager">{{ t('arr.manager') }}</label>
+    <input id="manager" name="manager" type="email" required autocomplete="off"
+           placeholder="manager@entreprise.com" aria-describedby="aide-manager">
+    <p id="aide-manager" class="aide">{{ t('arr.manager_aide') }}</p>
+  </div>
+
+  <div class="champ">
+    <label for="role">{{ t('arr.role') }}</label>
+    <select id="role" name="role" aria-describedby="aide-role">
+      {% for code, m in roles.items() %}
+      <option value="{{ code }}">{{ m.libelle }}</option>
+      {% endfor %}
+    </select>
+    <p id="aide-role" class="aide">{{ t('arr.role_aide') }}</p>
+  </div>
+
+  <div class="champ champ-switch">
+    <input id="materiel" name="materiel" type="checkbox" role="switch" aria-describedby="aide-materiel">
+    <label for="materiel">{{ t('arr.materiel') }}</label>
+    <p id="aide-materiel" class="aide">{{ t('arr.materiel_aide') }}</p>
+  </div>
+
+  <div class="actions">
+    <a class="btn btn-secondaire" href="{{ url_for('index') }}">{{ t('arr.annuler') }}</a>
+    <button type="submit" class="btn btn-primaire">
+      <i class="bi bi-person-plus" aria-hidden="true"></i> {{ t('arr.creer') }}
+    </button>
+  </div>
+</form>
+{% endblock %}
